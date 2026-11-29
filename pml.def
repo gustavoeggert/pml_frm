@@ -6,3 +6,4 @@ From: python:3.10
 
 %post
 	pip install --root-user-action=ignore -r requirements.txt
+	pip install --root-user-action=ignore 'git+https://github.com/helblazer811/Flow-Reasoning-Models.git@eb13b400a28516be62f578526e75d38da58bf825'
