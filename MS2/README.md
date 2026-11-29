@@ -1,0 +1,114 @@
+# Milestone 2: training and evaluation
+
+`train_apply` wraps the authors' FRM implementation. It trains a model and
+returns test predictions; `--checkpoint` instead evaluates existing weights.
+The checkpoint-only mode is a reference, not a training run.
+
+## Setup
+
+Install the project's requirements and the authors' package at the revision
+used by `pml.def`:
+
+```bash
+pip install -r requirements.txt
+pip install "git+https://github.com/helblazer811/Flow-Reasoning-Models.git@eb13b400a28516be62f578526e75d38da58bf825"
+python -m unittest discover -s MS2/tests -v
+```
+
+For Hydra, rebuild the Apptainer image from the repository root, for example
+`apptainer build pml-ms2.sif pml.def`. Follow the cluster's build policy; the
+build needs network access and enough disk space. The image must be available
+on compute nodes.
+
+## Data preparation
+
+Prepare data on an appropriate node with internet access, not in a training
+job. Sudoku is converted from MS1's CSVs; Maze downloads the official EqR data.
+The cache format and downloads are from the authors' package.
+
+```bash
+python -m MS2.prepare_data --data-root "$HOME/frm_data"
+```
+
+Use `--csv-dir` if the Sudoku CSVs are elsewhere. The command refuses to
+overwrite an existing Sudoku cache. For a small local test, use a **separate**
+root and `--max-rows 100000 --datasets sudoku`; never use a truncated cache
+for an experiment. A clean validation subset may not be found in smaller
+caches. The full cache needs substantial memory and disk during preparation.
+Zebra is supported by the wrapper but not by this preparation command.
+
+## Local use
+
+```python
+from MS2.train_apply import train_apply
+pred = train_apply(method="frm", dataset="sudoku", data_root="path/to/cache")
+```
+
+```bash
+python -m MS2.train_apply --method frm --dataset sudoku --seed 0 --data-root "$HOME/frm_data"
+python -m MS2.train_apply --method frm --dataset sudoku --max-steps 2 --n-test 8 --device cpu --data-root "$HOME/frm_data" --run-dir MS2/runs/smoke
+```
+
+`--device` controls prediction; the upstream trainer chooses its own device.
+`--max-steps` changes the training configuration and is only for smoke tests.
+Use a separate run directory for each distinct training configuration.
+
+## Hydra
+
+Submit from the repository root. Set `CONTAINER` to the rebuilt image and
+`DATA_ROOT` to the prepared cache, both accessible inside the container.
+
+```bash
+export CONTAINER="$HOME/pml-ms2.sif" DATA_ROOT="$HOME/frm_data"
+sbatch --partition=gpu-test --time=00:20:00 --export=ALL,MS2_MAX_STEPS=2,MS2_N_TEST=8 MS2/run_train.sbatch sudoku frm 0
+sbatch MS2/run_train.sbatch sudoku frm 0
+sbatch MS2/run_train.sbatch sudoku flow 0
+sbatch MS2/run_train.sbatch maze_unique frm 0
+```
+
+The script sends a termination signal shortly before the time limit. If a
+new checkpoint was written, it submits the next segment, up to 10 segments
+(`MS2_MAX_SEGMENTS`). Failures and segments without checkpoint progress are
+not automatically retried. Re-submissions use `MS2_TIME_LIMIT` (default
+`02:00:00`) and the current partition; set that variable if overriding the
+job time. The smoke configuration has a separate run directory. Check Slurm
+logs and job status; Slurm signal delivery and resubmission must be verified
+on Hydra before relying on them for long runs.
+
+To resume manually after a failure or the segment limit, submit the same
+command with the same data, settings and run directory. Training resumes from
+the latest saved checkpoint, so work since the last checkpoint can be lost.
+Do not run two jobs against the same directory simultaneously. Intermediate
+checkpoints are retained, so monitor disk usage.
+
+## Variants and protocol
+
+| Method | Training |
+|---|---|
+| `flow` | Stage A without self-conditioning, Euler sampling |
+| `selfcond` | Stage A with self-conditioning |
+| `frm` | Stage A followed by fixed-point forcing in stage B |
+
+`selfcond` and `frm` share a run directory. Run `frm` first, then `selfcond`
+with the same dataset and seed to evaluate its stage-A checkpoint without
+retraining. Do not submit those two commands simultaneously. The Sudoku
+recipe uses fixed-time FPF and 100K + 175K training steps; its default
+evaluation uses 4,096 model evaluations per puzzle.
+
+Sudoku checkpoint selection uses a validation sample from the training split,
+checked for overlap with the selected training solutions. Maze uses the full
+training split and selects the final checkpoint instead; its training-split
+validation is only a monitor. The default Sudoku test set is the first 2,000
+rows, matching MS1, not a random representative sample. For an unbiased
+aggregate use the full test split (`--n-test 0`) or a separately designed
+evaluation; no test results should be used for model selection.
+
+Each run stores its configuration, checkpoints, `timings.jsonl`, and
+`predictions_<method>.npz` containing predictions, solutions, clue masks and,
+for Sudoku, ratings and sources. `summary_<method>.json` contains metrics,
+sampling time and NFE. For inference sweeps, use `--eval held_iters=255`
+and `--tag depth255` to keep outputs separate. `--checkpoint` skips training.
+
+The authors' README reports Sudoku-Lite, not the full Sudoku-Extreme test
+score. Document the evaluation set and sampling protocol when comparing
+results with the paper or released checkpoint.

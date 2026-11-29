@@ -12,6 +12,7 @@ __pycache__/
 data/
 checkpoints/
 MS1/results/
+MS2/runs/
 
 # Local notes
 PROJECT_STATE.md
