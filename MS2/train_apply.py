@@ -42,9 +42,10 @@ METHODS = ("flow", "selfcond", "frm")
 DATASETS = ("sudoku", "maze_unique", "zebra")
 STAGES = {"flow": ("a",), "selfcond": ("a",), "frm": ("a", "b")}
 
-# MS1 scored the first 2,000 rows of test.csv; using the same rows keeps the
-# milestones comparable. None means the whole test split.
+# Test puzzles are a seeded uniform random sample of the whole test split (the
+# head of test.csv is not representative). None means the whole test split.
 DEFAULT_N_TEST = {"sudoku": 2000, "maze_unique": None, "zebra": 1024}
+TEST_SEED = 0
 
 
 def build_config(method, dataset, seed=0, max_steps=None):
@@ -203,16 +204,22 @@ def select_checkpoint(run_dir, stage):
 
 
 def load_test_set(data, n_test=None, seq_len=None):
-    """Sudoku: the first n_test rows of test.csv, as in MS1. Others: a seeded subset."""
+    """A uniform random sample of n_test test puzzles (seed TEST_SEED), or all of them."""
     from frm.datasets.loading import load_dataset
     from frm.datasets.sudoku import SudokuExtremeDataset
 
     if data.dataset == "sudoku":
         # Not balanced by rating, so the difficulty mix is that of the test split.
         return SudokuExtremeDataset(
-            root=data.root, split="test", max_samples=n_test, subsample_seed=None
+            root=data.root,
+            split="test",
+            max_samples=n_test,
+            subsample_seed=TEST_SEED,
+            balanced_by_rating=False,
         )
-    return load_dataset(data, split="test", max_samples=n_test, seed=0, seq_len=seq_len)
+    return load_dataset(
+        data, split="test", max_samples=n_test, seed=TEST_SEED, seq_len=seq_len
+    )
 
 
 @torch.no_grad()
@@ -276,6 +283,7 @@ def predict(checkpoint, cfg, n_test=None, data_root=None, device=None):
         "checkpoint_step": ck.get("step"),
         "evaluation": dict(cfg["evaluation"]),
         "n_test": len(ds),
+        "test_sample_seed": TEST_SEED,
         "nfe_per_puzzle": (ev.held_iters if ev.sampler == "held_t" else ev.steps) + 1,
         "sampling_seconds": round(seconds, 2),
         "ms_per_puzzle": round(1000 * seconds / len(ds), 2),

@@ -98,10 +98,14 @@ evaluation uses 4,096 model evaluations per puzzle.
 Sudoku checkpoint selection uses a validation sample from the training split,
 checked for overlap with the selected training solutions. Maze uses the full
 training split and selects the final checkpoint instead; its training-split
-validation is only a monitor. The default Sudoku test set is the first 2,000
-rows, matching MS1, not a random representative sample. For an unbiased
-aggregate use the full test split (`--n-test 0`) or a separately designed
-evaluation; no test results should be used for model selection.
+validation is only a monitor. The authors' Sudoku recipe draws its 1,000
+training puzzles (and the validation sample) balanced across difficulty
+buckets, so the training mix differs from the test mix on purpose.
+
+Test puzzles are a uniform random sample of the whole test split with a fixed
+seed (`TEST_SEED`), 2,000 for Sudoku by default, so every method is scored on
+the same puzzles. `--n-test 0` uses the whole split. No test result is used
+for model selection.
 
 Each run stores its configuration, checkpoints, `timings.jsonl`, and
 `predictions_<method>.npz` containing predictions, solutions, clue masks and,
