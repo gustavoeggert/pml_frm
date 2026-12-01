@@ -156,6 +156,21 @@ def _stage_state(stage_dir):
     return "start", None
 
 
+def _prune(stage_dir, keep_steps=1):
+    """Delete old step checkpoints; keep best/final, last.pt's target and the newest ones."""
+    if not stage_dir.is_dir():
+        return
+    keep = set()
+    last = stage_dir / "last.pt"
+    if last.is_symlink():
+        keep.add(last.resolve().name)
+    steps = sorted(stage_dir.glob("step_*.pt"))
+    keep.update(p.name for p in steps[-keep_steps:])
+    for p in steps:
+        if p.name not in keep:
+            p.unlink()
+
+
 def _checkpoint_step(path):
     if path is None or not Path(path).exists():
         return 0
@@ -192,6 +207,8 @@ def train(config_path, run_dir, stages, data_root=None):
             )
             with open(run_dir / "timings.jsonl", "a") as f:
                 f.write(json.dumps(record) + "\n")
+            # Each checkpoint is ~110 MB; only the newest is needed to resume.
+            _prune(stage_dir)
 
 
 def select_checkpoint(run_dir, stage):

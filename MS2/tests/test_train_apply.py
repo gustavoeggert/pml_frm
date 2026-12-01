@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from MS2.train_apply import (
+    _prune,
     _stage_state,
     _write_config,
     build_config,
@@ -65,6 +66,26 @@ class TestRunDirectory(unittest.TestCase):
         self.assertEqual(_stage_state(self.dir), ("resume", self.dir / "step_00010000.pt"))
         self.touch("final.pt")
         self.assertEqual(_stage_state(self.dir)[0], "done")
+
+    def test_prune_keeps_what_resume_and_selection_need(self):
+        self.touch("step_00005000.pt", "step_00010000.pt", "step_00015000.pt", "best.pt")
+        try:
+            (self.dir / "last.pt").symlink_to("step_00015000.pt")
+        except OSError:
+            self.skipTest("symlinks not permitted here")
+        _prune(self.dir)
+        self.assertEqual(
+            sorted(p.name for p in self.dir.iterdir()),
+            ["best.pt", "last.pt", "step_00015000.pt"],
+        )
+        self.assertEqual(_stage_state(self.dir)[1].name, "step_00015000.pt")
+
+    def test_prune_keeps_newest_step(self):
+        self.touch("step_00005000.pt", "step_00010000.pt", "final.pt")
+        _prune(self.dir)
+        self.assertEqual(
+            sorted(p.name for p in self.dir.iterdir()), ["final.pt", "step_00010000.pt"]
+        )
 
     def test_config_change_is_refused(self):
         cfg = build_config("frm", "sudoku")

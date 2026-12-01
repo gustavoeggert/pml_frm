@@ -78,8 +78,9 @@ on Hydra before relying on them for long runs.
 To resume manually after a failure or the segment limit, submit the same
 command with the same data, settings and run directory. Training resumes from
 the latest saved checkpoint, so work since the last checkpoint can be lost.
-Do not run two jobs against the same directory simultaneously. Intermediate
-checkpoints are retained, so monitor disk usage.
+Do not run two jobs against the same directory simultaneously. After each
+segment, older step checkpoints are deleted; `best.pt`, `final.pt` and the
+newest step checkpoint are kept.
 
 ## Variants and protocol
 
