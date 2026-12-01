@@ -117,3 +117,31 @@ and `--tag depth255` to keep outputs separate. `--checkpoint` skips training.
 The authors' README reports Sudoku-Lite, not the full Sudoku-Extreme test
 score. Document the evaluation set and sampling protocol when comparing
 results with the paper or released checkpoint.
+
+## Analysis
+
+After copying the run folders from Hydra into `MS2/runs`, build the report
+tables and figures with:
+
+```
+python -m MS2.analyze --runs-dir MS2/runs --out-dir MS2/figures
+```
+
+It reads every `summary_*.json` / `predictions_*.npz` pair (smoke runs are
+skipped) and writes:
+
+- `results.csv`: exact match with 95% Wilson interval, free-cell accuracy,
+  validity, NFE and time per puzzle for each evaluation.
+- `seeds.csv`: mean, std, min and max over training seeds per variant.
+- `by_rating.csv` / `by_rating.png`: exact match per rating band with n and CI.
+- `source_by_rating.csv`: sources compared only within one rating band, for
+  cells with at least 30 puzzles.
+- `paired.csv`: McNemar tests on the same puzzles (variants with the same
+  seed; MS1 and the authors' checkpoint against everything).
+- `costs.csv`: GPU hours per training stage from `timings.jsonl`.
+- `inference_tradeoff.png`: exact match against NFE for tagged sweeps.
+- `examples_<variant>.png`: best, median and worst test puzzle, ranked by
+  wrong cells, ties by rating (hardest first).
+
+Evaluations whose checkpoint lies outside their run folder are labelled
+`<method>_authors`; MS1 re-scores are labelled `ms1`.
