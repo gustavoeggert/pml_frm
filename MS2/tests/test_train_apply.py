@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from MS2.train_apply import (
+    _prune,
     _stage_state,
     _write_config,
     build_config,
@@ -66,6 +67,26 @@ class TestRunDirectory(unittest.TestCase):
         self.touch("final.pt")
         self.assertEqual(_stage_state(self.dir)[0], "done")
 
+    def test_prune_keeps_what_resume_and_selection_need(self):
+        self.touch("step_00005000.pt", "step_00010000.pt", "step_00015000.pt", "best.pt")
+        try:
+            (self.dir / "last.pt").symlink_to("step_00015000.pt")
+        except OSError:
+            self.skipTest("symlinks not permitted here")
+        _prune(self.dir)
+        self.assertEqual(
+            sorted(p.name for p in self.dir.iterdir()),
+            ["best.pt", "last.pt", "step_00015000.pt"],
+        )
+        self.assertEqual(_stage_state(self.dir)[1].name, "step_00015000.pt")
+
+    def test_prune_keeps_newest_step(self):
+        self.touch("step_00005000.pt", "step_00010000.pt", "final.pt")
+        _prune(self.dir)
+        self.assertEqual(
+            sorted(p.name for p in self.dir.iterdir()), ["final.pt", "step_00010000.pt"]
+        )
+
     def test_config_change_is_refused(self):
         cfg = build_config("frm", "sudoku")
         _write_config(cfg, self.dir)
@@ -89,6 +110,34 @@ class TestPrepareData(unittest.TestCase):
                 prepare_sudoku(root, max_rows=1)
             self.assertEqual(existing.read_bytes(), b"existing cache")
             self.assertFalse((cache / "train.npz").exists())
+
+
+@unittest.skipUnless(HAVE_FRM, "needs the authors' frm package")
+class TestTestSet(unittest.TestCase):
+
+    def test_sudoku_test_set_is_a_random_sample(self):
+        from frm.config import DataConfig
+        from MS2.train_apply import load_test_set
+
+        n = 5000
+        # Sorted file: the head holds only easy puzzles.
+        ratings = np.sort(np.random.default_rng(0).integers(0, 200, n)).astype(np.int32)
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root) / "sudoku_extreme"
+            out.mkdir()
+            np.savez_compressed(
+                out / "test.npz",
+                solutions=np.ones((n, 81), dtype=np.uint8),
+                clue_mask=np.zeros((n, 81), dtype=np.uint8),
+                ratings=ratings,
+                sources=np.array(["x"] * n),
+            )
+            data = DataConfig(dataset="sudoku", root=root)
+            a = load_test_set(data, n_test=500)
+            b = load_test_set(data, n_test=500)
+        np.testing.assert_array_equal(a.ratings, b.ratings)  # reproducible
+        self.assertGreater(a.ratings.max(), ratings[499])    # not the head
+        self.assertAlmostEqual(a.ratings.mean(), ratings.mean(), delta=10)
 
 
 @unittest.skipUnless(HAVE_FRM, "needs the authors' frm package")

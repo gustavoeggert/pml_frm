@@ -78,8 +78,9 @@ on Hydra before relying on them for long runs.
 To resume manually after a failure or the segment limit, submit the same
 command with the same data, settings and run directory. Training resumes from
 the latest saved checkpoint, so work since the last checkpoint can be lost.
-Do not run two jobs against the same directory simultaneously. Intermediate
-checkpoints are retained, so monitor disk usage.
+Do not run two jobs against the same directory simultaneously. After each
+segment, older step checkpoints are deleted; `best.pt`, `final.pt` and the
+newest step checkpoint are kept.
 
 ## Variants and protocol
 
@@ -98,10 +99,14 @@ evaluation uses 4,096 model evaluations per puzzle.
 Sudoku checkpoint selection uses a validation sample from the training split,
 checked for overlap with the selected training solutions. Maze uses the full
 training split and selects the final checkpoint instead; its training-split
-validation is only a monitor. The default Sudoku test set is the first 2,000
-rows, matching MS1, not a random representative sample. For an unbiased
-aggregate use the full test split (`--n-test 0`) or a separately designed
-evaluation; no test results should be used for model selection.
+validation is only a monitor. The authors' Sudoku recipe draws its 1,000
+training puzzles (and the validation sample) balanced across difficulty
+buckets, so the training mix differs from the test mix on purpose.
+
+Test puzzles are a uniform random sample of the whole test split with a fixed
+seed (`TEST_SEED`), 2,000 for Sudoku by default, so every method is scored on
+the same puzzles. `--n-test 0` uses the whole split. No test result is used
+for model selection.
 
 Each run stores its configuration, checkpoints, `timings.jsonl`, and
 `predictions_<method>.npz` containing predictions, solutions, clue masks and,
@@ -112,3 +117,34 @@ and `--tag depth255` to keep outputs separate. `--checkpoint` skips training.
 The authors' README reports Sudoku-Lite, not the full Sudoku-Extreme test
 score. Document the evaluation set and sampling protocol when comparing
 results with the paper or released checkpoint.
+
+## Analysis
+
+After copying the run folders from Hydra into `MS2/runs`, build the report
+tables and figures with:
+
+```
+python -m MS2.analyze --runs-dir MS2/runs --out-dir MS2/figures
+```
+
+It reads every `summary_*.json` / `predictions_*.npz` pair (smoke runs are
+skipped) and writes:
+
+- `results.csv`: exact match with 95% Wilson interval, free-cell accuracy,
+  validity, NFE and time per puzzle for each evaluation.
+- `seeds.csv`: mean, std, min and max over training seeds per variant.
+- `by_rating.csv` / `by_rating.png`: exact match per rating band with n and CI.
+- `source_by_rating.csv`: sources compared only within one rating band, for
+  cells with at least 30 puzzles.
+- `paired.csv`: McNemar tests on the same puzzles (variants with the same
+  seed; MS1 and the authors' checkpoint against everything).
+- `costs.csv`: GPU hours per training stage from `timings.jsonl`.
+- `inference_tradeoff.png`: exact match against NFE for tagged sweeps.
+- `examples_<variant>.png`: best, median and worst test puzzle, ranked by
+  wrong cells, ties by rating (hardest first).
+
+Evaluations whose checkpoint lies outside their run folder are labelled
+`<method>_authors`; MS1 re-scores are labelled `ms1`.
+- Selfcond is reported with Euler sampling at 4,096 NFE (`--tag euler4096`),
+  which solves more puzzles than the held-t sampler; its default held-t
+  evaluation appears as tag `heldt4096`.
