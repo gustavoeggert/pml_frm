@@ -145,3 +145,6 @@ skipped) and writes:
 
 Evaluations whose checkpoint lies outside their run folder are labelled
 `<method>_authors`; MS1 re-scores are labelled `ms1`.
+- Selfcond is reported with Euler sampling at 4,096 NFE (`--tag euler4096`),
+  which solves more puzzles than the held-t sampler; its default held-t
+  evaluation appears as tag `heldt4096`.

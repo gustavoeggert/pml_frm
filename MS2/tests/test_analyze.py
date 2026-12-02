@@ -47,7 +47,8 @@ class TestAnalyze(unittest.TestCase):
         runs = tmp_path / "runs"
         for run, name, pred, ckpt in [
             ("sudoku_frm_seed0", "frm", good, "runs/sudoku_frm_seed0/stage_b/best.pt"),
-            ("sudoku_frm_seed0", "selfcond", bad, "runs/sudoku_frm_seed0/stage_a/best.pt"),
+            ("sudoku_frm_seed0", "selfcond", good, "runs/sudoku_frm_seed0/stage_a/best.pt"),
+            ("sudoku_frm_seed0", "selfcond_euler4096", bad, "runs/sudoku_frm_seed0/stage_a/best.pt"),
             ("sudoku_frm_seed0", "frm_nfe256", bad, "runs/sudoku_frm_seed0/stage_b/best.pt"),
             ("pretrained", "frm", good, "/home/x/frm_models/sudoku/model.pt"),
         ]:
@@ -67,11 +68,13 @@ class TestAnalyze(unittest.TestCase):
         res = pd.read_csv(out / "results.csv")
         exact = dict(zip(res["run"] + ":" + res["variant"] + ":" + res["tag"].fillna(""), res["exact"]))
         assert exact == {"sudoku_frm_seed0:frm:": 1.0, "sudoku_frm_seed0:selfcond:": 0.5,
+                         "sudoku_frm_seed0:selfcond:heldt4096": 1.0,
                          "sudoku_frm_seed0:frm:nfe256": 0.5, "pretrained:frm_authors:": 1.0}
         paired = pd.read_csv(out / "paired.csv")
         row = paired[(paired["a"] == "pretrained:frm") & (paired["b"] == "sudoku_frm_seed0:frm")].iloc[0]
         assert (row["a_only"], row["b_only"], row["p_mcnemar"]) == (0, 0, 1.0)
-        assert len(paired) == 3  # the tagged evaluation is not paired
+        assert "sudoku_frm_seed0:selfcond_euler4096" in set(paired["a"]) | set(paired["b"])
+        assert len(paired) == 3  # tagged evaluations are not paired
         costs = pd.read_csv(out / "costs.csv")
         assert costs["gpu_hours"].tolist() == [1.0, 2.0]
         assert (out / "source_by_rating.csv").is_file()  # all cells here are below MIN_CELL

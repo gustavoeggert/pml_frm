@@ -37,6 +37,10 @@ VARIANT_COLORS = {"ms1": "#7f7f7f", "flow": "#1f77b4", "selfcond": "#ff7f0e",
                   "frm": "#d62728", "frm_authors": "#2ca02c"}
 BAND_ORDER = list(rating_band(np.array([0, *[e + 1 for e in RATING_EDGES]])))
 MIN_CELL = 30  # smallest source x band cell that is reported
+# The stage-A model solves more puzzles with Euler sampling than with the held-t
+# sampler it is evaluated with by default, so its Euler evaluation is the main
+# result: {variant: (tag of the main evaluation, new tag for the default one)}.
+MAIN_TAG = {"selfcond": ("euler4096", "heldt4096")}
 
 
 def wilson(k, n, z=1.96):
@@ -79,11 +83,15 @@ def load_runs(runs_dir):
         summary = json.loads(summary_path.read_text())
         arrays = dict(np.load(npz, allow_pickle=False))
         method = summary.get("method", name.split("_")[0])
+        variant = _variant(summary, summary_path.parent)
+        tag = name[len(method) + 1:] if name.startswith(method + "_") else ""
+        if variant in MAIN_TAG:
+            tag = {MAIN_TAG[variant][0]: "", "": MAIN_TAG[variant][1]}.get(tag, tag)
         runs.append({
             "run": summary_path.parent.name,
             "name": name,
-            "tag": name[len(method) + 1:] if name.startswith(method + "_") else "",
-            "variant": _variant(summary, summary_path.parent),
+            "tag": tag,
+            "variant": variant,
             "dataset": summary.get("dataset", "sudoku"),
             "seed": summary.get("seed"),
             "summary": summary,
