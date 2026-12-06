@@ -118,6 +118,18 @@ The authors' README reports Sudoku-Lite, not the full Sudoku-Extreme test
 score. Document the evaluation set and sampling protocol when comparing
 results with the paper or released checkpoint.
 
+## Small depth experiment
+
+`python -m MS2.depth_experiment --blocks 3 --data-root "$HOME/frm_data"`
+trains a short Sudoku stage-A model; repeat with `--blocks 7` for the
+matched baseline. Both default to seed 0, 20,000 steps, the same training
+data and batch size, and a 128-NFE Euler validation sampler. The final
+checkpoint is evaluated on 256 held-out training puzzles, balanced by rating;
+the test split is not used. Each configuration has its own run directory
+and saves `depth_experiment.json` and `timings.jsonl`. The experiment does
+not train or evaluate stage B, and one seed does not establish seed stability.
+Use `--steps` and `--seed` to make separate matched experiments if needed.
+
 ## Analysis
 
 After copying the run folders from Hydra into `MS2/runs`, build the report
@@ -133,13 +145,16 @@ skipped) and writes:
 - `results.csv`: exact match with 95% Wilson interval, free-cell accuracy,
   validity, NFE and time per puzzle for each evaluation.
 - `seeds.csv`: mean, std, min and max over training seeds per variant.
-- `by_rating.csv` / `by_rating.png`: exact match per rating band with n and CI.
+- `by_rating.csv`: exact match per rating band and run, with n and CI.
+  `by_rating.png` shows the mean across runs and individual runs as dots;
+  it does not pool repeated test puzzles across seeds for confidence intervals.
 - `source_by_rating.csv`: sources compared only within one rating band, for
   cells with at least 30 puzzles.
 - `paired.csv`: McNemar tests on the same puzzles (variants with the same
   seed; MS1 and the authors' checkpoint against everything).
 - `costs.csv`: GPU hours per training stage from `timings.jsonl`.
-- `inference_tradeoff.png`: exact match against NFE for tagged sweeps.
+- `inference_tradeoff.png`: exact match against NFE for tagged sweeps, with
+  separate lines for different samplers.
 - `examples_<variant>.png`: best, median and worst test puzzle, ranked by
   wrong cells, ties by rating (hardest first).
 
