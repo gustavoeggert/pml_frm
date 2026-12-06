@@ -1,0 +1,13 @@
+{"stage": "a", "start_step": 0, "seconds": 17840.3, "end_step": 135000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "a", "start_step": 135000, "seconds": 17862.7, "end_step": 270000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "a", "start_step": 270000, "seconds": 3866.7, "end_step": 300000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 0, "seconds": 13970.6, "end_step": 10000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 10000, "seconds": 17862.2, "end_step": 25000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 25000, "seconds": 17852.1, "end_step": 40000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 40000, "seconds": 17841.3, "end_step": 55000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 55000, "seconds": 17861.0, "end_step": 70000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 70000, "seconds": 17856.3, "end_step": 85000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 85000, "seconds": 17874.6, "end_step": 90000, "gpu": "NVIDIA A100 80GB PCIe MIG 3g.40gb"}
+{"stage": "b", "start_step": 90000, "seconds": 17845.7, "end_step": 95000, "gpu": "NVIDIA A100 80GB PCIe MIG 3g.40gb"}
+{"stage": "b", "start_step": 95000, "seconds": 12.4, "end_step": 95000, "gpu": "NVIDIA GeForce RTX 3090"}
+{"stage": "b", "start_step": 95000, "seconds": 5019.5, "end_step": 100000, "gpu": "NVIDIA A100 80GB PCIe"}

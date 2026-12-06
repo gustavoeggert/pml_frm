@@ -1,0 +1,32 @@
+{
+  "checkpoint": "/home/pml05/frm_models/maze_unique/model.pt",
+  "checkpoint_step": 30000,
+  "evaluation": {
+    "num_samples": null,
+    "subset_seed": 0,
+    "batch_size": 64,
+    "sampler": "held_t",
+    "held_level": 0.3,
+    "held_iters": 256,
+    "renoise": 1.0,
+    "steps": 256,
+    "self_cond": true,
+    "noise_scale": 0.2
+  },
+  "n_test": 1000,
+  "test_sample_seed": 0,
+  "nfe_per_puzzle": 257,
+  "sampling_seconds": 133.88,
+  "ms_per_puzzle": 133.88,
+  "device": "NVIDIA A100 80GB PCIe",
+  "metrics": {
+    "n_samples": 1000,
+    "exact_match": 0.996,
+    "solved": 0.996,
+    "token_accuracy": 0.9978971722365039,
+    "clue_consistency": 1.0
+  },
+  "method": "frm",
+  "dataset": "maze_unique",
+  "seed": 0
+}

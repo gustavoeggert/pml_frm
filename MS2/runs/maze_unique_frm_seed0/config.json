@@ -1,0 +1,104 @@
+{
+  "data": {
+    "dataset": "maze_unique",
+    "root": "/home/pml05/frm_data",
+    "train_max_samples": null,
+    "balanced_by_rating": true,
+    "symmetry_probability": 0.0,
+    "sizes": [
+      "5x5"
+    ],
+    "repack": true,
+    "pin_answer": false
+  },
+  "model": {
+    "hidden_size": 256,
+    "cond_dim": 128,
+    "length": 81,
+    "n_blocks": 8,
+    "n_heads": 8,
+    "dropout": 0.1,
+    "self_cond": true
+  },
+  "train": {
+    "method": "flm",
+    "seq_len": 81,
+    "vocab_size": 10,
+    "lr": 0.0001,
+    "weight_decay": 1.0,
+    "grad_clip": 1.0,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "ema_decay": 0.9999,
+    "fused_adamw": true,
+    "t_min": 0.0,
+    "t_max": 1.0,
+    "max_steps": 100000,
+    "local_batch_size": 64,
+    "global_batch_size": 0,
+    "warmup_steps": 500,
+    "lr_schedule": "constant",
+    "lr_min_ratio": 0.1,
+    "log_every": 100,
+    "val_every": 2000,
+    "save_best_metric": null,
+    "checkpoint_dir": "checkpoints",
+    "save_every": 5000,
+    "resume": null,
+    "keep_last_only": false,
+    "reset_lr_on_resume": false,
+    "no_wandb": true,
+    "wandb_project": "flowmap",
+    "wandb_run_name": null
+  },
+  "loss": {
+    "self_cond_prob": 0.5,
+    "self_forcing_rollout": 0.5,
+    "sfr_t_min": 0.0,
+    "sfr_fixed_depth": 16,
+    "sfr_deep_sup_n": 4,
+    "sfr_noise_scale": 0.0,
+    "fixed_level": null
+  },
+  "evaluation": {
+    "split": "test",
+    "num_samples": null,
+    "subset_seed": 0,
+    "seed": 0,
+    "batch_size": 64,
+    "sampler": "held_t",
+    "steps": 256,
+    "noise_scale": 0.2,
+    "held_level": 0.3,
+    "held_iters": 256,
+    "renoise": 1.0,
+    "self_cond": true
+  },
+  "validation": {
+    "split": "train",
+    "num_samples": 128,
+    "subset_seed": 0,
+    "seed": 0,
+    "batch_size": 64,
+    "sampler": "euler",
+    "steps": 64,
+    "noise_scale": 0.0,
+    "held_level": 0.4,
+    "held_iters": 1023,
+    "renoise": 1.0,
+    "self_cond": true
+  },
+  "pipeline": {
+    "seed": 0,
+    "num_workers": 1,
+    "stage_a_steps": 300000,
+    "stage_b_steps": 100000,
+    "warm_start": "final",
+    "stage_b_weight_decay": null,
+    "stage_b_lr": null,
+    "stage_b_warmup_steps": null
+  }
+}

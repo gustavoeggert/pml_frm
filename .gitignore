@@ -12,7 +12,15 @@ __pycache__/
 data/
 checkpoints/
 MS1/results/
-MS2/runs/
+MS2/runs/*
+!MS2/runs/sudoku_flow_seed[0-2]/
+!MS2/runs/sudoku_frm_seed[0-2]/
+!MS2/runs/maze_unique_frm_seed0/
+!MS2/runs/ms1_run_more_data_long/
+!MS2/runs/ms1_run_more_data_long_seed1/
+!MS2/runs/pretrained_random2000/
+!MS2/runs/pretrained_maze/
+MS2/runs/**/*.pt
 
 # Local notes
 PROJECT_STATE.md

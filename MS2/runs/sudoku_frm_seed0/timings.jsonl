@@ -1,0 +1,4 @@
+{"stage": "a", "start_step": 0, "seconds": 1472.7, "end_step": 20000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "a", "start_step": 20000, "seconds": 1562.0, "end_step": 35000, "gpu": "NVIDIA GeForce RTX 3090"}
+{"stage": "a", "start_step": 35000, "seconds": 4130.3, "end_step": 100000, "gpu": "NVIDIA A100 80GB PCIe"}
+{"stage": "b", "start_step": 0, "seconds": 50943.4, "end_step": 175000, "gpu": "NVIDIA A100 80GB PCIe"}

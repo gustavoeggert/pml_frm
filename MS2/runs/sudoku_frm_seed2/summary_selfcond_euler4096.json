@@ -1,0 +1,32 @@
+{
+  "checkpoint": "/home/pml05/pml_frm/MS2/runs/sudoku_frm_seed2/stage_a/best.pt",
+  "checkpoint_step": 55000,
+  "evaluation": {
+    "num_samples": 2000,
+    "subset_seed": 0,
+    "batch_size": 256,
+    "sampler": "euler",
+    "held_level": 0.4,
+    "held_iters": 4095,
+    "renoise": 1.0,
+    "self_cond": true,
+    "steps": 4095
+  },
+  "n_test": 2000,
+  "test_sample_seed": 0,
+  "nfe_per_puzzle": 4096,
+  "sampling_seconds": 613.75,
+  "ms_per_puzzle": 306.88,
+  "device": "NVIDIA GeForce RTX 3090",
+  "metrics": {
+    "n_samples": 2000,
+    "exact_match": 0.093,
+    "solved": 0.093,
+    "token_accuracy": 0.4655228153135304,
+    "clue_consistency": 1.0,
+    "validity": 0.093
+  },
+  "method": "selfcond",
+  "dataset": "sudoku",
+  "seed": 2
+}

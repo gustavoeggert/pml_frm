@@ -139,6 +139,11 @@ tables and figures with:
 python -m MS2.analyze --runs-dir MS2/runs --out-dir MS2/figures
 ```
 
+The completed Sudoku and Maze raw results (predictions, summaries,
+configurations and timing logs) are included in Git, so the analysis can
+also be regenerated from a fresh clone. Checkpoints (`.pt` files), smoke
+runs and unfinished experiments are excluded.
+
 It reads every `summary_*.json` / `predictions_*.npz` pair (smoke runs are
 skipped) and writes:
 

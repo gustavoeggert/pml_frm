@@ -1,0 +1,51 @@
+data:
+  dataset: sudoku
+  train_max_samples: 1000
+  balanced_by_rating: true
+  symmetry_probability: 0.5
+model:
+  hidden_size: 256
+  cond_dim: 128
+  n_blocks: 7
+  n_heads: 8
+  dropout: 0.1
+  self_cond: false
+train:
+  lr: 0.0003
+  weight_decay: 0.0
+  ema_decay: 0.9999
+  local_batch_size: 128
+  warmup_steps: 0
+  log_every: 100
+  save_every: 5000
+  val_every: 5000
+  save_best_metric: val/solved
+pipeline:
+  seed: 0
+  num_workers: 4
+  stage_a_steps: 100000
+  stage_b_steps: 175000
+  warm_start: final
+  stage_b_lr: 0.0001
+  stage_b_warmup_steps: 1000
+loss:
+  self_cond_prob: 0.0
+  self_forcing_rollout: 0.0
+  sfr_t_min: 0.0
+  sfr_fixed_depth: 16
+  sfr_deep_sup_n: 4
+  sfr_noise_scale: 1.0
+  fixed_level: 0.4
+validation:
+  num_samples: 256
+  subset_seed: 2
+  batch_size: 256
+  sampler: euler
+  self_cond: false
+  split: train
+evaluation:
+  num_samples: 1024
+  subset_seed: 0
+  batch_size: 256
+  sampler: euler
+  self_cond: false
