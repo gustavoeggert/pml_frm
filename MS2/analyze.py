@@ -119,6 +119,7 @@ def results_table(runs):
                "run": r["run"], "n": n, "exact": k / n, "exact_lo": lo, "exact_hi": hi,
                "cell_acc_free": 1 - wrong.sum() / max(free, 1),
                "nfe": s.get("nfe_per_puzzle"), "ms_per_puzzle": s.get("ms_per_puzzle"),
+               "sampler": s.get("evaluation", {}).get("sampler"),
                "device": s.get("device"), "checkpoint_step": s.get("checkpoint_step")}
         if r["dataset"] == "sudoku":
             row["valid"] = float((count_violations(r["pred"]) == 0).mean())
@@ -218,7 +219,7 @@ def _ordered(variants):
 
 
 def plot_by_rating(table, out):
-    """Pooled exact match per band; dots are single seeds, bars the pooled 95% Wilson CI."""
+    """Mean accuracy across runs per band, with individual runs shown as dots."""
     main = table[table["tag"] == ""]
     if main.empty:
         return
@@ -231,18 +232,13 @@ def plot_by_rating(table, out):
         pos = x + (i - (len(variants) - 1) / 2) * width
         for j, band in enumerate(BAND_ORDER):
             b = d[d["band"] == band]
-            n, k = b["n"].sum(), (b["exact"] * b["n"]).sum()
-            if n == 0:
+            b = b[b["n"] > 0]
+            if b.empty:
                 continue
-            lo, hi = wilson(round(k), n)
-            ax.bar(pos[j], k / n, width, color=VARIANT_COLORS.get(v), label=v if j == 0 else None)
-            yerr = np.clip([[k / n - lo], [hi - k / n]], 0, None)
-            ax.errorbar(pos[j], k / n, yerr=yerr, color="black", capsize=2, lw=1)
+            ax.bar(pos[j], b["exact"].mean(), width, color=VARIANT_COLORS.get(v), label=v if j == 0 else None)
             ax.scatter(np.full(len(b), pos[j]), b["exact"], color="black", s=8, zorder=3)
-    first = main[main["run"] == main["run"].iloc[0]]
-    ns = dict(zip(first["band"], first["n"]))
     ax.set_xticks(x)
-    ax.set_xticklabels([f"rating {b}\n(n={ns.get(b, 0)})" for b in BAND_ORDER])
+    ax.set_xticklabels([f"rating {b}" for b in BAND_ORDER])
     ax.set_ylabel("exact match (solved puzzles)")
     ax.set_ylim(0, 1.05)
     ax.grid(axis="y", alpha=0.3)
@@ -254,7 +250,8 @@ def plot_by_rating(table, out):
 
 def plot_tradeoff(results, out):
     """Exact match against function evaluations for checkpoints evaluated at several settings."""
-    groups = [g for _, g in results.groupby(["run", "variant"]) if g["nfe"].nunique() > 1]
+    groups = [g for _, g in results.groupby(["run", "variant", "sampler"], dropna=False)
+              if g["nfe"].nunique() > 1]
     if not groups:
         return
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -263,7 +260,8 @@ def plot_tradeoff(results, out):
         v = g["variant"].iloc[0]
         yerr = np.clip([g["exact"] - g["exact_lo"], g["exact_hi"] - g["exact"]], 0, None)
         ax.errorbar(g["nfe"], g["exact"], yerr=yerr,
-                    marker="o", capsize=2, color=VARIANT_COLORS.get(v), label=f"{v} ({g['run'].iloc[0]})")
+                    marker="o", capsize=2, color=VARIANT_COLORS.get(v),
+                    label=f"{v}, {g['sampler'].iloc[0]} ({g['run'].iloc[0]})")
     ax.set_xscale("log", base=2)
     ax.set_xlabel("function evaluations per puzzle")
     ax.set_ylabel("exact match")

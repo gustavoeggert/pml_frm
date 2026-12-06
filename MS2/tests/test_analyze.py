@@ -7,6 +7,7 @@ from unittest import mock
 
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
 
 from MS2 import analyze
 
@@ -28,6 +29,30 @@ class TestAnalyze(unittest.TestCase):
         assert analyze.wilson(0, 10)[0] == 0.0
         assert analyze.mcnemar_p(0, 0) == 1.0
         assert abs(analyze.mcnemar_p(0, 6) - 2 / 64) < 1e-12
+
+    def test_plots_separate_samplers_and_do_not_pool_seed_intervals(self):
+        results = pd.DataFrame([
+            {"run": "seed0", "variant": "selfcond", "sampler": sampler, "nfe": nfe,
+             "exact": value, "exact_lo": value - 0.01, "exact_hi": value + 0.01}
+            for sampler, nfe, value in [
+                ("held_t", 16, 0.1), ("held_t", 4096, 0.2),
+                ("euler", 128, 0.3), ("euler", 4096, 0.4)]
+        ])
+        ratings = pd.DataFrame([
+            {"tag": "", "variant": "selfcond", "run": f"seed{i}",
+             "band": "0-1", "n": 100, "exact": value}
+            for i, value in enumerate([0.2, 0.4])
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(Axes, "errorbar") as errorbar:
+                analyze.plot_tradeoff(results, Path(tmp) / "tradeoff.png")
+                self.assertEqual(errorbar.call_count, 2)
+                labels = [call.kwargs["label"] for call in errorbar.call_args_list]
+                self.assertTrue(any("held_t" in label for label in labels))
+                self.assertTrue(any("euler" in label for label in labels))
+            with mock.patch.object(Axes, "errorbar") as errorbar:
+                analyze.plot_by_rating(ratings, Path(tmp) / "rating.png")
+                errorbar.assert_not_called()
 
     def test_main_builds_tables_and_figures(self):
         with tempfile.TemporaryDirectory() as tmp:
