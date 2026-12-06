@@ -1,0 +1,22 @@
+{
+  "dataset": "sudoku",
+  "split": "train",
+  "subset": "held-out validation, balanced by rating",
+  "validation_seed": 2,
+  "training_seed": 0,
+  "n_blocks": 3,
+  "parameters": 3082506,
+  "checkpoint": "/home/pml05/pml_frm/MS2/runs/depth_sudoku_blocks3_steps20000_seed0/stage_a/final.pt",
+  "checkpoint_step": 20000,
+  "sampler": "euler",
+  "nfe_per_puzzle": 128,
+  "device": "NVIDIA A100 80GB PCIe",
+  "metrics": {
+    "n_samples": 256,
+    "exact_match": 0.01171875,
+    "solved": 0.01171875,
+    "token_accuracy": 0.3972242873365308,
+    "clue_consistency": 1.0,
+    "validity": 0.01171875
+  }
+}

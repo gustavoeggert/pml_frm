@@ -129,6 +129,9 @@ the test split is not used. Each configuration has its own run directory
 and saves `depth_experiment.json` and `timings.jsonl`. The experiment does
 not train or evaluate stage B, and one seed does not establish seed stability.
 Use `--steps` and `--seed` to make separate matched experiments if needed.
+The completed 3- and 7-block runs, including validation metrics and timings,
+are stored in `MS2/runs/depth_sudoku_blocks{3,7}_steps20000_seed0/`.
+They ran on different GPUs, so their training times are not directly comparable.
 
 ## Analysis
 

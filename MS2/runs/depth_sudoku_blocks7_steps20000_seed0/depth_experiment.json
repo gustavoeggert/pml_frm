@@ -1,0 +1,22 @@
+{
+  "dataset": "sudoku",
+  "split": "train",
+  "subset": "held-out validation, balanced by rating",
+  "validation_seed": 2,
+  "training_seed": 0,
+  "n_blocks": 7,
+  "parameters": 7027978,
+  "checkpoint": "/home/pml05/pml_frm/MS2/runs/depth_sudoku_blocks7_steps20000_seed0/stage_a/final.pt",
+  "checkpoint_step": 20000,
+  "sampler": "euler",
+  "nfe_per_puzzle": 128,
+  "device": "NVIDIA GeForce RTX 3090",
+  "metrics": {
+    "n_samples": 256,
+    "exact_match": 0.03515625,
+    "solved": 0.03515625,
+    "token_accuracy": 0.4267625680556272,
+    "clue_consistency": 1.0,
+    "validity": 0.03515625
+  }
+}
